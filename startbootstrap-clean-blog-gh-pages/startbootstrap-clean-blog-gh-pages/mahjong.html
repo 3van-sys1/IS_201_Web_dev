@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Four-Player Mahjong</title>
+    <style>
+        :root {
+            font-family: Arial, Helvetica, sans-serif;
+            color: #26352c;
+            background: #edf2eb;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        main {
+            width: min(100% - 2rem, 940px);
+            margin: 0 auto;
+            padding: 1.5rem 0 3rem;
+        }
+
+        h1,
+        h2,
+        h3,
+        p {
+            margin-top: 0;
+        }
+
+        h1 {
+            margin-bottom: 0.4rem;
+            color: #20543d;
+            text-align: center;
+        }
+
+        .instructions {
+            max-width: 46rem;
+            margin: 0 auto 1rem;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        .toolbar,
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.55rem;
+        }
+
+        .toolbar {
+            margin-bottom: 1rem;
+        }
+
+        button {
+            font: inherit;
+        }
+
+        .toolbar button,
+        .toolbar a,
+        .actions button {
+            padding: 0.6rem 0.9rem;
+            border: 0;
+            border-radius: 0.4rem;
+            color: white;
+            background: #276749;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .toolbar button:hover,
+        .toolbar a:hover,
+        .actions button:hover:not(:disabled) {
+            background: #1d5038;
+        }
+
+        .toolbar a {
+            text-decoration: none;
+        }
+
+        button:focus-visible {
+            outline: 3px solid #e6a23c;
+            outline-offset: 2px;
+        }
+
+        .toolbar a:focus-visible {
+            outline: 3px solid #e6a23c;
+            outline-offset: 2px;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .status {
+            min-height: 1.5em;
+            margin: 0 0 0.7rem;
+            color: #354a3c;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .table {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(180px, 0.7fr);
+            gap: 0.8rem;
+            align-items: stretch;
+        }
+
+        .opponents {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.55rem;
+        }
+
+        .player-card,
+        .table-center,
+        .your-area {
+            border: 1px solid #cbd6c9;
+            border-radius: 0.65rem;
+            background: #fffef9;
+            box-shadow: 0 2px 6px #20352812;
+        }
+
+        .player-card {
+            min-width: 0;
+            padding: 0.65rem;
+        }
+
+        .player-card.current {
+            border-color: #31805a;
+            box-shadow: 0 0 0 2px #31805a44;
+        }
+
+        .player-card h2,
+        .your-heading h2 {
+            margin: 0 0 0.35rem;
+            font-size: 1rem;
+        }
+
+        .hand-count {
+            margin: 0 0 0.45rem;
+            color: #59695e;
+            font-size: 0.85rem;
+        }
+
+        .table-center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 110px;
+            padding: 0.75rem;
+            text-align: center;
+        }
+
+        .wall-count {
+            font-weight: 700;
+        }
+
+        .last-discard {
+            display: flex;
+            min-height: 2.7rem;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin: 0.35rem 0;
+        }
+
+        .discard-heading {
+            margin: 0.35rem 0 0;
+            font-size: 0.9rem;
+        }
+
+        .discard-pool {
+            width: 100%;
+            max-height: 230px;
+            overflow-y: auto;
+            margin-top: 0.35rem;
+            padding: 0.35rem;
+            border: 1px solid #dce4d9;
+            border-radius: 0.35rem;
+            background: #f5f7f2;
+            text-align: left;
+        }
+
+        .discard-row + .discard-row {
+            margin-top: 0.35rem;
+            padding-top: 0.35rem;
+            border-top: 1px solid #dce4d9;
+        }
+
+        .discard-player {
+            display: block;
+            margin-bottom: 0.2rem;
+            color: #526357;
+            font-size: 0.68rem;
+            font-weight: 700;
+        }
+
+        .discard-tiles {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.18rem;
+        }
+
+        .tile.latest {
+            border-color: #31805a;
+            box-shadow: 0 0 0 1px #31805a;
+        }
+
+        .tile.claimed {
+            opacity: 0.55;
+        }
+
+        .activity {
+            max-height: 120px;
+            overflow-y: auto;
+            width: 100%;
+            margin: 0.35rem 0 0;
+            padding-left: 1.2rem;
+            color: #59695e;
+            font-size: 0.78rem;
+            text-align: left;
+        }
+
+        .your-area {
+            margin-top: 0.8rem;
+            padding: 0.8rem;
+        }
+
+        .your-heading {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .hand-help {
+            margin: 0;
+            color: #59695e;
+            font-size: 0.82rem;
+        }
+
+        .hand {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.35rem;
+            min-height: 4.5rem;
+            padding: 0.55rem 0;
+        }
+
+        .tile,
+        .tile-back {
+            display: flex;
+            width: 43px;
+            height: 57px;
+            flex: 0 0 43px;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #c7c7b9;
+            border-bottom: 4px solid #aaa99b;
+            border-radius: 0.3rem;
+            color: #26352c;
+            background: #fffef4;
+        }
+
+        .tile {
+            padding: 0.15rem;
+            cursor: pointer;
+        }
+
+        .tile-name {
+            max-width: 100%;
+            margin-top: 0.12rem;
+            overflow-wrap: anywhere;
+            font-size: 0.48rem;
+            line-height: 1;
+            text-align: center;
+        }
+
+        .tile:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+
+        .tile.selected {
+            border-color: #db922a;
+            background: #fff0c2;
+            box-shadow: 0 0 0 2px #db922a;
+            transform: translateY(-4px);
+        }
+
+        .tile-value {
+            font-size: 1.05rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .tile-mark {
+            margin-top: 0.2rem;
+            font-size: 0.68rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .dots .tile-value,
+        .dots .tile-mark {
+            color: #2763a5;
+        }
+
+        .bamboo .tile-value,
+        .bamboo .tile-mark {
+            color: #278050;
+        }
+
+        .characters .tile-value,
+        .characters .tile-mark {
+            color: #ba413b;
+        }
+
+        .honors .tile-value {
+            color: #8a4d25;
+            font-size: 1.2rem;
+        }
+
+        .melds {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+            min-height: 2rem;
+        }
+
+        .meld {
+            display: flex;
+            align-items: center;
+            gap: 0.12rem;
+            padding: 0.18rem;
+            border-radius: 0.3rem;
+            background: #e9eee7;
+        }
+
+        .meld-name {
+            padding: 0 0.15rem;
+            color: #526357;
+            font-size: 0.65rem;
+            text-transform: uppercase;
+        }
+
+        .tile.mini,
+        .tile-back.mini {
+            width: 37px;
+            height: 47px;
+            flex-basis: 37px;
+            border-bottom-width: 2px;
+            border-radius: 0.2rem;
+        }
+
+        .tile.mini {
+            padding: 0.08rem;
+            cursor: default;
+        }
+
+        .tile.mini .tile-value {
+            font-size: 0.78rem;
+        }
+
+        .tile.mini .tile-mark {
+            margin-top: 0.08rem;
+            font-size: 0.48rem;
+        }
+
+        .tile.mini .tile-name {
+            margin-top: 0.08rem;
+            font-size: 0.4rem;
+        }
+
+        .tile-back {
+            border-color: #74917c;
+            border-bottom-color: #587260;
+            background: repeating-linear-gradient(45deg, #dce7dc, #dce7dc 4px, #c8d8ca 4px, #c8d8ca 8px);
+        }
+
+        @media (max-width: 680px) {
+            main {
+                width: min(100% - 1rem, 940px);
+                padding-top: 1rem;
+            }
+
+            .table {
+                grid-template-columns: 1fr;
+            }
+
+            .table-center {
+                min-height: 90px;
+            }
+
+            .opponents {
+                grid-template-columns: 1fr;
+            }
+
+            .player-card {
+                padding: 0.5rem;
+            }
+
+            .your-heading {
+                display: block;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Four-Player Mahjong</h1>
+        <p class="instructions">
+            Play a simplified Chinese-style game against three computers. Draw and discard tiles to make
+            four sets and a pair. Claim a discard for a chow, pong, or kong; first player to declare
+            Mahjong wins. This version has no scoring, flowers, or special hands.
+        </p>
+        <div class="toolbar">
+            <button id="new-game" type="button">New game</button>
+            <a href="index.html">Back to home</a>
+        </div>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+
+        <section class="table" aria-label="Game table">
+            <div id="opponents" class="opponents" aria-label="Computer opponents"></div>
+            <div class="table-center">
+                <div class="wall-count">Tiles in wall: <span id="wall-count">83</span></div>
+                <div id="last-discard" class="last-discard">No discard yet</div>
+                <h2 class="discard-heading">Discards</h2>
+                <div id="discard-pool" class="discard-pool" role="region" aria-label="Discarded tiles by player"></div>
+                <ol id="activity" class="activity" aria-label="Recent game activity"></ol>
+            </div>
+        </section>
+
+        <section class="your-area" aria-labelledby="your-heading">
+            <div class="your-heading">
+                <h2 id="your-heading">Your hand</h2>
+                <p id="hand-help" class="hand-help">Select a tile, then discard it.</p>
+            </div>
+            <div id="your-melds" class="melds" aria-label="Your exposed melds"></div>
+            <div id="hand" class="hand" aria-label="Your concealed tiles"></div>
+            <div id="actions" class="actions" aria-label="Available actions"></div>
+        </section>
+    </main>
+
+    <script>
+        (function () {
+            "use strict";
+
+            const playerNames = ["You", "Computer 1", "Computer 2", "Computer 3"];
+            const tileTypes = [];
+            const windNames = ["East Wind", "South Wind", "West Wind", "North Wind"];
+            const windMarks = ["東", "南", "西", "北"];
+            const dragonNames = ["Red Dragon", "Green Dragon", "White Dragon"];
+            const dragonMarks = ["中", "發", "白"];
+
+            ["dots", "bamboo", "characters"].forEach(function (suit) {
+                for (let rank = 1; rank <= 9; rank += 1) {
+                    tileTypes.push({
+                        id: tileTypes.length,
+                        suit: suit,
+                        rank: rank,
+                        label: rank + " " + suit,
+                        value: String(rank),
+                        mark: suit === "dots" ? "●" : suit === "bamboo" ? "竹" : "萬"
+                    });
+                }
+            });
+
+            windNames.concat(dragonNames).forEach(function (name, index) {
+                tileTypes.push({
+                    id: tileTypes.length,
+                    suit: "honors",
+                    rank: null,
+                    label: name,
+                    value: windMarks.concat(dragonMarks)[index],
+                    mark: ""
+                });
+            });
+
+            const players = playerNames.map(function (name, id) {
+                return { id: id, name: name, hand: [], melds: [] };
+            });
+
+            const status = document.getElementById("status");
+            const opponents = document.getElementById("opponents");
+            const handElement = document.getElementById("hand");
+            const actionsElement = document.getElementById("actions");
+            const wallDisplay = document.getElementById("wall-count");
+            const lastDiscardElement = document.getElementById("last-discard");
+            const discardPoolElement = document.getElementById("discard-pool");
+            const activityElement = document.getElementById("activity");
+            const yourMeldsElement = document.getElementById("your-melds");
+            const handHelp = document.getElementById("hand-help");
+
+            let wall = [];
+            let discardHistory = [];
+            let currentPlayer = 0;
+            let phase = "busy";
+            let selectedIndex = null;
+            let pendingDiscard = null;
+            let gameId = 0;
+
+            function shuffle(items) {
+                for (let index = items.length - 1; index > 0; index -= 1) {
+                    const other = Math.floor(Math.random() * (index + 1));
+                    const temporary = items[index];
+                    items[index] = items[other];
+                    items[other] = temporary;
+                }
+                return items;
+            }
+
+            function createWall() {
+                const tiles = [];
+                tileTypes.forEach(function (tile) {
+                    for (let copy = 0; copy < 4; copy += 1) {
+                        tiles.push(tile.id);
+                    }
+                });
+                return shuffle(tiles);
+            }
+
+            function sortHand(hand) {
+                hand.sort(function (left, right) {
+                    return left - right;
+                });
+            }
+
+            function schedule(callback, delay) {
+                const scheduledGame = gameId;
+                window.setTimeout(function () {
+                    if (scheduledGame === gameId && phase !== "ended") {
+                        callback();
+                    }
+                }, delay);
+            }
+
+            function tileCount(hand, tile) {
+                return hand.filter(function (candidate) {
+                    return candidate === tile;
+                }).length;
+            }
+
+            function makeTileElement(tileId, mini, label) {
+                const tile = tileTypes[tileId];
+                const element = document.createElement("span");
+                element.className = "tile " + tile.suit + (mini ? " mini" : "");
+                element.setAttribute("aria-label", label || tile.label);
+
+                appendTileFace(element, tile);
+                return element;
+            }
+
+            function appendTileFace(element, tile) {
+                const value = document.createElement("span");
+                value.className = "tile-value";
+                value.textContent = tile.value;
+                element.appendChild(value);
+
+                if (tile.mark) {
+                    const mark = document.createElement("span");
+                    mark.className = "tile-mark";
+                    mark.textContent = tile.mark;
+                    element.appendChild(mark);
+                }
+
+                const name = document.createElement("span");
+                name.className = "tile-name";
+                name.textContent = tile.suit === "honors"
+                    ? tile.label
+                    : tile.suit.charAt(0).toUpperCase() + tile.suit.slice(1);
+                element.appendChild(name);
+            }
+
+            function addButton(label, callback, disabled) {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.textContent = label;
+                button.disabled = Boolean(disabled);
+                button.addEventListener("click", callback);
+                actionsElement.appendChild(button);
+                return button;
+            }
+
+            function addLog(message) {
+                const item = document.createElement("li");
+                item.textContent = message;
+                activityElement.insertBefore(item, activityElement.firstChild);
+                while (activityElement.children.length > 10) {
+                    activityElement.removeChild(activityElement.lastChild);
+                }
+            }
+
+            function renderMelds(element, player, hideConcealed) {
+                element.replaceChildren();
+                player.melds.forEach(function (meld) {
+                    const group = document.createElement("div");
+                    group.className = "meld";
+
+                    const name = document.createElement("span");
+                    name.className = "meld-name";
+                    name.textContent = meld.kind;
+                    group.appendChild(name);
+
+                    meld.tiles.forEach(function (tileId) {
+                        if (hideConcealed && meld.concealed) {
+                            const back = document.createElement("span");
+                            back.className = "tile-back mini";
+                            back.setAttribute("aria-label", "Face-down tile");
+                            group.appendChild(back);
+                        } else {
+                            group.appendChild(makeTileElement(tileId, true));
+                        }
+                    });
+                    element.appendChild(group);
+                });
+            }
+
+            function renderOpponents() {
+                opponents.replaceChildren();
+                players.slice(1).forEach(function (player) {
+                    const card = document.createElement("article");
+                    card.className = "player-card" + (currentPlayer === player.id ? " current" : "");
+
+                    const heading = document.createElement("h2");
+                    heading.textContent = player.name + (currentPlayer === player.id ? " (turn)" : "");
+                    card.appendChild(heading);
+
+                    const count = document.createElement("p");
+                    count.className = "hand-count";
+                    count.textContent = player.hand.length + " concealed tiles";
+                    card.appendChild(count);
+
+                    const melds = document.createElement("div");
+                    melds.className = "melds";
+                    renderMelds(melds, player, true);
+                    card.appendChild(melds);
+                    opponents.appendChild(card);
+                });
+            }
+
+            function renderHand() {
+                const player = players[0];
+                handElement.replaceChildren();
+                player.hand.forEach(function (tileId, index) {
+                    const tile = tileTypes[tileId];
+                    const button = document.createElement("button");
+                    button.type = "button";
+                    button.className = "tile " + tile.suit + (selectedIndex === index ? " selected" : "");
+                    button.disabled = phase !== "human-turn";
+                    button.setAttribute("aria-label", tile.label);
+                    button.setAttribute("aria-pressed", selectedIndex === index ? "true" : "false");
+                    appendTileFace(button, tile);
+
+                    button.addEventListener("click", function () {
+                        if (phase !== "human-turn") {
+                            return;
+                        }
+                        selectedIndex = index;
+                        handHelp.textContent = "Selected " + tile.label + ". Discard it or choose another action.";
+                        render();
+                    });
+                    handElement.appendChild(button);
+                });
+                renderMelds(yourMeldsElement, player, false);
+            }
+
+            function renderLastDiscard() {
+                lastDiscardElement.replaceChildren();
+                if (discardHistory.length === 0) {
+                    lastDiscardElement.textContent = "No discard yet";
+                    return;
+                }
+
+                const last = discardHistory[discardHistory.length - 1];
+                const description = document.createElement("span");
+                description.textContent = last.claimedBy
+                    ? playerNames[last.player] + " discarded (claimed):"
+                    : playerNames[last.player] + " discarded:";
+                lastDiscardElement.appendChild(description);
+                lastDiscardElement.appendChild(makeTileElement(last.tile, true));
+            }
+
+            function renderDiscardPool() {
+                discardPoolElement.replaceChildren();
+                players.forEach(function (player) {
+                    const row = document.createElement("div");
+                    row.className = "discard-row";
+
+                    const name = document.createElement("span");
+                    name.className = "discard-player";
+                    name.textContent = player.name;
+                    row.appendChild(name);
+
+                    const tiles = document.createElement("div");
+                    tiles.className = "discard-tiles";
+                    discardHistory.forEach(function (discard, index) {
+                        if (discard.player !== player.id) {
+                            return;
+                        }
+                        const tileLabel = tileTypes[discard.tile].label
+                            + (discard.claimedBy ? ", claimed by " + discard.claimedBy : "");
+                        const tile = makeTileElement(discard.tile, true, tileLabel);
+                        if (index === discardHistory.length - 1) {
+                            tile.classList.add("latest");
+                        }
+                        if (discard.claimedBy) {
+                            tile.classList.add("claimed");
+                        }
+                        tiles.appendChild(tile);
+                    });
+                    if (tiles.childElementCount === 0) {
+                        tiles.textContent = "No discards";
+                    }
+                    row.appendChild(tiles);
+                    discardPoolElement.appendChild(row);
+                });
+            }
+
+            function updateActions() {
+                if (phase !== "human-turn") {
+                    if (phase !== "claim") {
+                        actionsElement.replaceChildren();
+                    }
+                    return;
+                }
+
+                actionsElement.replaceChildren();
+                const player = players[0];
+
+                if (isWinningHand(player.hand, player.melds.length)) {
+                    addButton("Declare Mahjong", function () {
+                        finishGame(0, "wins by self-draw");
+                    });
+                }
+
+                const quads = Array.from(new Set(player.hand)).filter(function (tile) {
+                    return tileCount(player.hand, tile) === 4;
+                });
+                quads.forEach(function (tile) {
+                    addButton("Concealed kong: " + tileTypes[tile].label, function () {
+                        declareConcealedKong(0, tile);
+                    });
+                });
+
+                addButton("Discard selected tile", discardSelected, selectedIndex === null);
+            }
+
+            function render() {
+                wallDisplay.textContent = String(wall.length);
+                renderOpponents();
+                renderHand();
+                renderLastDiscard();
+                renderDiscardPool();
+                updateActions();
+            }
+
+            function countsFor(hand) {
+                const counts = Array(34).fill(0);
+                hand.forEach(function (tile) {
+                    counts[tile] += 1;
+                });
+                return counts;
+            }
+
+            function canFormSets(counts) {
+                let first = -1;
+                for (let tile = 0; tile < counts.length; tile += 1) {
+                    if (counts[tile] > 0) {
+                        first = tile;
+                        break;
+                    }
+                }
+
+                if (first === -1) {
+                    return true;
+                }
+
+                if (counts[first] >= 3) {
+                    counts[first] -= 3;
+                    const formed = canFormSets(counts);
+                    counts[first] += 3;
+                    if (formed) {
+                        return true;
+                    }
+                }
+
+                if (first < 27 && first % 9 <= 6 && counts[first + 1] > 0 && counts[first + 2] > 0) {
+                    counts[first] -= 1;
+                    counts[first + 1] -= 1;
+                    counts[first + 2] -= 1;
+                    const formed = canFormSets(counts);
+                    counts[first] += 1;
+                    counts[first + 1] += 1;
+                    counts[first + 2] += 1;
+                    if (formed) {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+
+            function isWinningHand(hand, meldCount) {
+                if (hand.length !== 14 - meldCount * 3) {
+                    return false;
+                }
+
+                const counts = countsFor(hand);
+                for (let pair = 0; pair < counts.length; pair += 1) {
+                    if (counts[pair] >= 2) {
+                        counts[pair] -= 2;
+                        const formed = canFormSets(counts);
+                        counts[pair] += 2;
+                        if (formed) {
+                            return true;
+                        }
+                    }
+                }
+                return false;
+            }
+
+            function drawFromWall(playerId, replacement) {
+                if (wall.length === 0) {
+                    finishDraw();
+                    return false;
+                }
+
+                players[playerId].hand.push(wall.pop());
+                sortHand(players[playerId].hand);
+                addLog(playerNames[playerId] + (replacement ? " takes a replacement tile." : " draws."));
+                return true;
+            }
+
+            function finishDraw() {
+                phase = "ended";
+                selectedIndex = null;
+                status.textContent = "The wall is empty. The hand ends in a draw.";
+                addLog("The wall is empty. Draw game.");
+                render();
+            }
+
+            function finishGame(winnerId, reason) {
+                if (phase === "ended") {
+                    return;
+                }
+                phase = "ended";
+                selectedIndex = null;
+                status.textContent = playerNames[winnerId] + " " + reason + ".";
+                addLog(playerNames[winnerId] + " " + reason + ".");
+                render();
+            }
+
+            function removeTiles(hand, toRemove) {
+                toRemove.forEach(function (tile) {
+                    const index = hand.indexOf(tile);
+                    if (index !== -1) {
+                        hand.splice(index, 1);
+                    }
+                });
+            }
+
+            function declareConcealedKong(playerId, tile) {
+                const player = players[playerId];
+                if (tileCount(player.hand, tile) !== 4 || phase === "ended") {
+                    return;
+                }
+
+                removeTiles(player.hand, [tile, tile, tile, tile]);
+                player.melds.push({
+                    kind: "kong",
+                    tiles: [tile, tile, tile, tile],
+                    concealed: true
+                });
+                addLog(playerNames[playerId] + " declares a concealed kong.");
+
+                if (!drawFromWall(playerId, true)) {
+                    return;
+                }
+
+                if (isWinningHand(player.hand, player.melds.length)) {
+                    finishGame(playerId, "wins by self-draw");
+                    return;
+                }
+
+                if (playerId === 0) {
+                    selectedIndex = null;
+                    phase = "human-turn";
+                    handHelp.textContent = "Kong declared. Discard a tile or declare Mahjong.";
+                    status.textContent = "You drew a replacement tile. Choose your discard.";
+                    render();
+                } else {
+                    render();
+                }
+            }
+
+            function discardSelected() {
+                if (phase !== "human-turn" || selectedIndex === null) {
+                    return;
+                }
+
+                const tile = players[0].hand.splice(selectedIndex, 1)[0];
+                selectedIndex = null;
+                discardHistory.push({ player: 0, tile: tile, claimedBy: null });
+                phase = "busy";
+                handHelp.textContent = "Waiting for the computers...";
+                status.textContent = "You discarded " + tileTypes[tile].label + ".";
+                addLog("You discard " + tileTypes[tile].label + ".");
+                render();
+                resolveDiscard(0, tile);
+            }
+
+            function distanceFrom(discarder, playerId) {
+                return (playerId - discarder + 4) % 4;
+            }
+
+            function chowChoices(hand, tileId) {
+                const tile = tileTypes[tileId];
+                if (tile.suit === "honors") {
+                    return [];
+                }
+
+                const choices = [];
+                const rank = tile.rank;
+                const suitStart = Math.floor(tileId / 9) * 9;
+                const possible = [
+                    [rank - 2, rank - 1],
+                    [rank - 1, rank + 1],
+                    [rank + 1, rank + 2]
+                ];
+
+                possible.forEach(function (pair) {
+                    if (pair[0] < 1 || pair[1] > 9) {
+                        return;
+                    }
+                    const first = suitStart + pair[0] - 1;
+                    const second = suitStart + pair[1] - 1;
+                    const needed = [first, second];
+                    const copy = hand.slice();
+                    let possibleChoice = true;
+                    needed.forEach(function (neededTile) {
+                        const index = copy.indexOf(neededTile);
+                        if (index === -1) {
+                            possibleChoice = false;
+                        } else {
+                            copy.splice(index, 1);
+                        }
+                    });
+                    if (possibleChoice) {
+                        choices.push(needed);
+                    }
+                });
+                return choices;
+            }
+
+            function getWinCandidates(discarder, tile) {
+                const candidates = [];
+                for (let distance = 1; distance < 4; distance += 1) {
+                    const playerId = (discarder + distance) % 4;
+                    const player = players[playerId];
+                    if (isWinningHand(player.hand.concat(tile), player.melds.length)) {
+                        candidates.push({ player: playerId, distance: distance });
+                    }
+                }
+                return candidates;
+            }
+
+            function getClaimCandidates(discarder, tile) {
+                const candidates = [];
+                for (let distance = 1; distance < 4; distance += 1) {
+                    const playerId = (discarder + distance) % 4;
+                    const hand = players[playerId].hand;
+                    const count = tileCount(hand, tile);
+
+                    if (count >= 3) {
+                        candidates.push({
+                            player: playerId,
+                            distance: distance,
+                            kind: "kong",
+                            priority: 3,
+                            remove: [tile, tile, tile],
+                            meldTiles: [tile, tile, tile, tile]
+                        });
+                    }
+                    if (count >= 2) {
+                        candidates.push({
+                            player: playerId,
+                            distance: distance,
+                            kind: "pong",
+                            priority: 2,
+                            remove: [tile, tile],
+                            meldTiles: [tile, tile, tile]
+                        });
+                    }
+                    if (distance === 1) {
+                        chowChoices(hand, tile).forEach(function (needed) {
+                            candidates.push({
+                                player: playerId,
+                                distance: distance,
+                                kind: "chow",
+                                priority: 1,
+                                remove: needed,
+                                meldTiles: needed.concat(tile).sort(function (left, right) {
+                                    return left - right;
+                                })
+                            });
+                        });
+                    }
+                }
+
+                candidates.sort(function (left, right) {
+                    return right.priority - left.priority || left.distance - right.distance;
+                });
+                return candidates;
+            }
+
+            function resolveDiscard(discarder, tile) {
+                pendingDiscard = { discarder: discarder, tile: tile };
+                processWinCandidates(getWinCandidates(discarder, tile), 0);
+            }
+
+            function processWinCandidates(candidates, index) {
+                if (index >= candidates.length) {
+                    processClaimCandidates(
+                        getClaimCandidates(pendingDiscard.discarder, pendingDiscard.tile),
+                        0
+                    );
+                    return;
+                }
+
+                const candidate = candidates[index];
+                if (candidate.player !== 0) {
+                    players[candidate.player].hand.push(pendingDiscard.tile);
+                    sortHand(players[candidate.player].hand);
+                    finishGame(candidate.player, "wins on a discard");
+                    return;
+                }
+
+                phase = "claim";
+                status.textContent = "Your hand can win on the last discard.";
+                render();
+                actionsElement.replaceChildren();
+                addButton("Declare Mahjong", function () {
+                    players[0].hand.push(pendingDiscard.tile);
+                    sortHand(players[0].hand);
+                    finishGame(0, "wins on a discard");
+                });
+                addButton("Pass", function () {
+                    processWinCandidates(candidates, index + 1);
+                });
+            }
+
+            function processClaimCandidates(candidates, index) {
+                if (index >= candidates.length) {
+                    advanceTurn(pendingDiscard.discarder);
+                    return;
+                }
+
+                const candidate = candidates[index];
+                if (candidate.player !== 0) {
+                    phase = "busy";
+                    status.textContent = playerNames[candidate.player] + " is considering a claim...";
+                    render();
+                    schedule(function () {
+                        executeClaim(candidate, pendingDiscard);
+                    }, 550);
+                    return;
+                }
+
+                phase = "claim";
+                status.textContent = "You can claim the last discard.";
+                render();
+                actionsElement.replaceChildren();
+
+                let nextIndex = index;
+                const humanOptions = [];
+                while (
+                    nextIndex < candidates.length &&
+                    candidates[nextIndex].player === 0 &&
+                    candidates[nextIndex].priority === candidate.priority
+                ) {
+                    humanOptions.push(candidates[nextIndex]);
+                    nextIndex += 1;
+                }
+
+                humanOptions.forEach(function (option) {
+                    const label = option.kind === "chow"
+                        ? "Chow " + option.meldTiles.map(function (id) { return tileTypes[id].label; }).join(", ")
+                        : option.kind.charAt(0).toUpperCase() + option.kind.slice(1);
+                    addButton(label, function () {
+                        executeClaim(option, pendingDiscard);
+                    });
+                });
+
+                addButton("Pass", function () {
+                    processClaimCandidates(candidates, nextIndex);
+                });
+            }
+
+            function executeClaim(candidate, discard) {
+                if (phase === "ended") {
+                    return;
+                }
+
+                const player = players[candidate.player];
+                removeTiles(player.hand, candidate.remove);
+                player.melds.push({
+                    kind: candidate.kind,
+                    tiles: candidate.meldTiles,
+                    concealed: false
+                });
+                if (discardHistory.length > 0) {
+                    discardHistory[discardHistory.length - 1].claimedBy = player.name;
+                }
+                addLog(player.name + " claims a " + candidate.kind + ".");
+                pendingDiscard = null;
+                selectedIndex = null;
+                currentPlayer = candidate.player;
+
+                if (candidate.kind === "kong") {
+                    if (!drawFromWall(candidate.player, true)) {
+                        return;
+                    }
+                    if (isWinningHand(player.hand, player.melds.length)) {
+                        finishGame(candidate.player, "wins by self-draw");
+                        return;
+                    }
+                }
+
+                if (candidate.player === 0) {
+                    phase = "human-turn";
+                    handHelp.textContent = "You claimed a " + candidate.kind + ". Discard a tile.";
+                    status.textContent = "Your turn. Discard a tile.";
+                    render();
+                } else {
+                    phase = "busy";
+                    status.textContent = player.name + " claimed a " + candidate.kind + ".";
+                    render();
+                    schedule(function () {
+                        botPlay(candidate.player, candidate.kind === "kong");
+                    }, 550);
+                }
+            }
+
+            function advanceTurn(discarder) {
+                pendingDiscard = null;
+                const nextPlayer = (discarder + 1) % 4;
+                currentPlayer = nextPlayer;
+                phase = "busy";
+                selectedIndex = null;
+                status.textContent = nextPlayer === 0 ? "Your turn is coming up..." : playerNames[nextPlayer] + " is thinking...";
+                render();
+                schedule(function () {
+                    if (!drawFromWall(nextPlayer, false)) {
+                        return;
+                    }
+                    currentPlayer = nextPlayer;
+                    if (nextPlayer === 0) {
+                        phase = "human-turn";
+                        handHelp.textContent = "You drew a tile. Select one to discard.";
+                        status.textContent = isWinningHand(players[0].hand, players[0].melds.length)
+                            ? "You can declare Mahjong or discard a tile."
+                            : "Your turn. Select a tile to discard.";
+                        render();
+                    } else {
+                        phase = "busy";
+                        status.textContent = playerNames[nextPlayer] + " is thinking...";
+                        render();
+                        schedule(function () {
+                            botPlay(nextPlayer, true);
+                        }, 500);
+                    }
+                }, 500);
+            }
+
+            function concealedKongInHand(hand) {
+                const unique = Array.from(new Set(hand));
+                return unique.find(function (tile) {
+                    return tileCount(hand, tile) === 4;
+                });
+            }
+
+            function chooseDiscardIndex(hand) {
+                const counts = countsFor(hand);
+                let bestIndex = 0;
+                let bestScore = Infinity;
+
+                hand.forEach(function (tile, index) {
+                    const definition = tileTypes[tile];
+                    let score = (counts[tile] - 1) * 5;
+
+                    if (definition.suit !== "honors") {
+                        [-2, -1, 1, 2].forEach(function (offset) {
+                            const rank = definition.rank + offset;
+                            if (rank < 1 || rank > 9) {
+                                return;
+                            }
+                            const neighbor = tile + offset;
+                            if (counts[neighbor] > 0) {
+                                score += Math.abs(offset) === 1 ? 2 : 1;
+                            }
+                        });
+                    }
+
+                    if (score < bestScore || (score === bestScore && Math.random() < 0.5)) {
+                        bestScore = score;
+                        bestIndex = index;
+                    }
+                });
+                return bestIndex;
+            }
+
+            function botPlay(playerId, hasDrawn) {
+                if (phase === "ended") {
+                    return;
+                }
+                const player = players[playerId];
+
+                if (hasDrawn && isWinningHand(player.hand, player.melds.length)) {
+                    finishGame(playerId, "wins by self-draw");
+                    return;
+                }
+
+                if (hasDrawn && wall.length > 0) {
+                    const kongTile = concealedKongInHand(player.hand);
+                    if (kongTile !== undefined) {
+                        removeTiles(player.hand, [kongTile, kongTile, kongTile, kongTile]);
+                        player.melds.push({
+                            kind: "kong",
+                            tiles: [kongTile, kongTile, kongTile, kongTile],
+                            concealed: true
+                        });
+                        addLog(player.name + " declares a concealed kong.");
+                        if (!drawFromWall(playerId, true)) {
+                            return;
+                        }
+                        if (isWinningHand(player.hand, player.melds.length)) {
+                            finishGame(playerId, "wins by self-draw");
+                            return;
+                        }
+                    }
+                }
+
+                const discardIndex = chooseDiscardIndex(player.hand);
+                const tile = player.hand.splice(discardIndex, 1)[0];
+                discardHistory.push({ player: playerId, tile: tile, claimedBy: null });
+                currentPlayer = playerId;
+                phase = "busy";
+                status.textContent = player.name + " discards " + tileTypes[tile].label + ".";
+                addLog(player.name + " discards " + tileTypes[tile].label + ".");
+                render();
+                resolveDiscard(playerId, tile);
+            }
+
+            function startGame() {
+                gameId += 1;
+                wall = createWall();
+                discardHistory = [];
+                pendingDiscard = null;
+                selectedIndex = null;
+                players.forEach(function (player) {
+                    player.hand = [];
+                    player.melds = [];
+                });
+
+                for (let round = 0; round < 13; round += 1) {
+                    players.forEach(function (player) {
+                        player.hand.push(wall.pop());
+                    });
+                }
+                players[0].hand.push(wall.pop());
+                players.forEach(function (player) {
+                    sortHand(player.hand);
+                });
+
+                currentPlayer = 0;
+                phase = "human-turn";
+                status.textContent = "Your turn. Select a tile to discard.";
+                handHelp.textContent = "You have 14 tiles. Select one, then discard it.";
+                activityElement.replaceChildren();
+                addLog("New hand. You are the dealer and start with 14 tiles.");
+                render();
+            }
+
+            document.getElementById("new-game").addEventListener("click", startGame);
+            startGame();
+        }());
+    </script>
+</body>
+</html>

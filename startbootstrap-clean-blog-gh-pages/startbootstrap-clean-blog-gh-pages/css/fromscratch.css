@@ -1,0 +1,270 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background-color: #fff3cd;
+    color: #332d20;
+    font-family: Arial, Helvetica, sans-serif;
+    line-height: 1.6;
+}
+
+a {
+    color: #006f86;
+}
+
+a:focus-visible {
+    outline: 3px solid #a85b00;
+    outline-offset: 3px;
+}
+
+.page-header,
+.page-content {
+    width: calc(100% - 2rem);
+    max-width: 960px;
+    margin-right: auto;
+    margin-left: auto;
+}
+
+.page-header {
+    position: relative;
+    margin-top: 2rem;
+    margin-bottom: 1.5rem;
+    padding: 2.5rem 1.5rem;
+    border: 1px solid #e5d7b5;
+    border-radius: 1rem;
+    background: #fffdf7;
+    box-shadow: 0 0.5rem 1.5rem rgba(63, 49, 12, 0.1);
+    text-align: center;
+}
+
+.page-header h1 {
+    margin: 0;
+    color: #4b3b0a;
+    font-size: clamp(2rem, 5vw, 3rem);
+    line-height: 1.15;
+}
+
+.page-intro {
+    margin: 0.5rem 0 1.25rem;
+    font-size: 1.2rem;
+}
+
+.home-link {
+    position: absolute;
+    top: 1rem;
+    left: 1.25rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.home-link:hover {
+    text-decoration: underline;
+}
+
+.recipe-jump {
+    display: inline-block;
+    padding: 0.6rem 0.9rem;
+    border: 1px solid #006f86;
+    border-radius: 0.4rem;
+    background: #0085a1;
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 0.15s ease-in-out;
+}
+
+.recipe-jump:hover,
+.recipe-jump:focus {
+    background: #006f86;
+    color: #fff;
+}
+
+.page-content {
+    display: grid;
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+}
+
+.content-card,
+.recipe-card {
+    padding: clamp(1rem, 3vw, 2rem);
+    border: 1px solid #e5d7b5;
+    border-radius: 1rem;
+    background: #fffdf7;
+    box-shadow: 0 0.5rem 1.5rem rgba(63, 49, 12, 0.08);
+}
+
+.content-card > h2,
+.recipe-card > h2 {
+    margin: 0 0 1.25rem;
+    color: #4b3b0a;
+    text-align: center;
+}
+
+.topping-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    counter-reset: topping;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.topping-category {
+    counter-increment: topping;
+    padding: 1.25rem;
+    border: 1px solid #e8dfc7;
+    border-radius: 0.75rem;
+    background: #fff;
+    text-align: center;
+}
+
+.topping-category h3 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    margin: 0 0 0.75rem;
+    color: #66500e;
+}
+
+.topping-category h3::before {
+    display: grid;
+    flex: 0 0 2rem;
+    width: 2rem;
+    height: 2rem;
+    place-items: center;
+    border-radius: 50%;
+    background: #fff3cd;
+    color: #66500e;
+    content: counter(topping);
+    font-weight: 700;
+}
+
+.topping-category ul {
+    display: table;
+    margin: 0 auto;
+    padding-left: 1.25rem;
+    text-align: left;
+}
+
+.ultimate-category {
+    grid-column: 1 / -1;
+    border-color: #e4c15f;
+    background: #fff8e1;
+}
+
+.ultimate-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ultimate-topping {
+    margin: 0;
+    color: #9c5700;
+    font-size: clamp(3rem, 8vw, 4rem);
+    font-weight: 700;
+    line-height: 1.05;
+}
+
+.pizza-card {
+    margin: 0;
+    text-align: center;
+}
+
+.pizza-card img {
+    display: block;
+    width: 100%;
+    max-width: 400px;
+    height: auto;
+    margin: 0 auto;
+    border: 1px solid #e5d7b5;
+    border-radius: 0.75rem;
+}
+
+.pizza-card figcaption {
+    margin-top: 0.75rem;
+    color: #665f50;
+    font-style: italic;
+}
+
+.video-card {
+    text-align: center;
+}
+
+.video-frame {
+    width: 100%;
+    max-width: 360px;
+    aspect-ratio: 9 / 16;
+    margin: 0 auto;
+    overflow: hidden;
+    border: 1px solid #d6c9a8;
+    border-radius: 0.75rem;
+    background: #151515;
+}
+
+.video-frame iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+.video-fallback {
+    margin-bottom: 0;
+}
+
+.tableau-card {
+    overflow: hidden;
+}
+
+.tableauPlaceholder {
+    width: 100%;
+    max-width: 827px;
+    margin: 0 auto;
+}
+
+.tableauPlaceholder object {
+    display: block;
+    max-width: 100%;
+    margin: 0 auto;
+}
+
+.recipe-card {
+    max-width: 760px;
+    margin: 0 auto;
+    border-left: 5px solid #0085a1;
+    scroll-margin-top: 1rem;
+}
+
+.recipe-card h3 {
+    margin-top: 1.5rem;
+    color: #66500e;
+}
+
+.recipe-card li {
+    margin-bottom: 0.35rem;
+}
+
+@media (max-width: 575px) {
+    .page-header {
+        margin-top: 1rem;
+        padding: 4rem 1rem 1.25rem;
+    }
+
+    .home-link {
+        top: 0.75rem;
+        left: 1rem;
+    }
+
+    .topping-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .ultimate-category {
+        grid-column: auto;
+    }
+}
