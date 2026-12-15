@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>From Scratch | Evan Esplin</title>
+    <link rel="stylesheet" href="css/fromscratch.css">
+</head>
+<body>
+    <header class="page-header">
+        <a class="home-link" href="index.html">Back to Home</a>
+        <h1>What is the best pizza topping?</h1>
+        <p class="page-intro">Let's find out</p>
+        <a class="recipe-jump" href="#pineapple-pizza-recipe">Jump to the pineapple pizza recipe</a>
+    </header>
+
+    <main class="page-content">
+        <section class="content-card topping-card" aria-labelledby="toppings-heading">
+            <h2 id="toppings-heading">Pizza topping contenders</h2>
+            <ol class="topping-grid">
+                <li class="topping-category" aria-labelledby="meat-heading">
+                    <h3 id="meat-heading">There are meats</h3>
+                    <ul>
+                        <li>Pepperoni</li>
+                        <li>Ham</li>
+                        <li>Sausage</li>
+                        <li>Bacon</li>
+                        <li>Chicken</li>
+                        <li>Anchovies</li>
+                    </ul>
+                </li>
+                <li class="topping-category" aria-labelledby="vegetable-heading">
+                    <h3 id="vegetable-heading">There are vegetables</h3>
+                    <ul>
+                        <li>Peppers</li>
+                        <li>Mushrooms</li>
+                        <li>Onions</li>
+                        <li>Olives</li>
+                        <li>Tomatoes</li>
+                    </ul>
+                </li>
+                <li class="topping-category ultimate-category" aria-labelledby="ultimate-heading">
+                    <h3 id="ultimate-heading">Then there is the ultimate topping</h3>
+                    <ul class="ultimate-list">
+                        <li class="ultimate-topping">Pineapple</li>
+                    </ul>
+                </li>
+            </ol>
+        </section>
+
+        <figure class="content-card pizza-card">
+            <img src="assets/img/pinapple_pizza.webp" alt="Pineapple Pizza" width="400">
+            <figcaption>Golden pineapple makes this pizza a winner.</figcaption>
+        </figure>
+
+        <section class="content-card video-card" aria-labelledby="video-heading">
+            <h2 id="video-heading">Watch the pineapple pizza Short</h2>
+            <div class="video-frame">
+                <iframe
+                    src="https://www.youtube.com/embed/dmEn_ZZLjR8"
+                    title="Pineapple pizza YouTube Short"
+                    loading="lazy"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    allowfullscreen>
+                </iframe>
+            </div>
+            <p class="video-fallback">If the video doesn't load, <a href="https://youtube.com/shorts/dmEn_ZZLjR8">watch it on YouTube</a>.</p>
+        </section>
+
+        <section class="content-card tableau-card" aria-labelledby="tableau-heading">
+            <h2 id="tableau-heading">Pineapple on Pizza</h2>
+            <div class="tableauPlaceholder" id="viz1797281332173" style="position: relative">
+                <noscript>
+                    <a href="#">
+                        <img alt="Pineapple on Pizza" src="https://public.tableau.com/static/images/Ca/Capstone-PineappleonPizza/PineappleonPizza/1_rss.png">
+                    </a>
+                </noscript>
+                <object class="tableauViz" style="display:none;">
+                    <param name="host_url" value="https%3A%2F%2Fpublic.tableau.com%2F">
+                    <param name="embed_code_version" value="3">
+                    <param name="site_root" value="">
+                    <param name="name" value="Capstone-PineappleonPizza/PineappleonPizza">
+                    <param name="tabs" value="no">
+                    <param name="toolbar" value="yes">
+                    <param name="static_image" value="https://public.tableau.com/static/images/Ca/Capstone-PineappleonPizza/PineappleonPizza/1.png">
+                    <param name="animate_transition" value="yes">
+                    <param name="display_static_image" value="yes">
+                    <param name="display_spinner" value="yes">
+                    <param name="display_overlay" value="yes">
+                    <param name="display_count" value="yes">
+                    <param name="language" value="en-US">
+                </object>
+            </div>
+            <script>
+                var divElement = document.getElementById('viz1797281332173');
+                var vizElement = divElement.getElementsByTagName('object')[0];
+                vizElement.style.width = '100%';
+                vizElement.style.maxWidth = '827px';
+                vizElement.style.height = divElement.offsetWidth < 500 ? '1127px' : '1096px';
+                var scriptElement = document.createElement('script');
+                scriptElement.src = 'https://public.tableau.com/javascripts/api/viz_v1.js';
+                vizElement.parentNode.insertBefore(scriptElement, vizElement);
+            </script>
+        </section>
+
+        <section class="recipe-card" id="pineapple-pizza-recipe" aria-labelledby="recipe-heading">
+            <h2 id="recipe-heading">The Best Pineapple Pizza</h2>
+            <p>Makes one 12-inch pizza.</p>
+
+            <h3>Ingredients</h3>
+            <ul>
+                <li>1 ball pizza dough, at room temperature</li>
+                <li>1/3 cup pizza sauce</li>
+                <li>1 1/2 cups shredded mozzarella cheese</li>
+                <li>1/2 cup pineapple chunks, drained and patted dry</li>
+                <li>1/2 cup diced ham or Canadian bacon</li>
+                <li>2 tablespoons thinly sliced red onion (optional)</li>
+                <li>1 teaspoon olive oil for the crust</li>
+            </ul>
+
+            <h3>Instructions</h3>
+            <ol>
+                <li>Heat the oven to 475 degrees F (245 degrees C). If using a pizza stone or steel, preheat it in the oven.</li>
+                <li>Stretch the dough into a 12-inch round. Brush the outer edge lightly with olive oil.</li>
+                <li>Spread the sauce over the dough, leaving a border. Add the mozzarella, ham, pineapple, and red onion.</li>
+                <li>Bake for 10-14 minutes, until the crust is golden and the cheese is bubbling.</li>
+                <li>Let the pizza rest for a few minutes, then slice and serve.</li>
+            </ol>
+        </section>
+    </main>
+
+</body>
+</html>
+
